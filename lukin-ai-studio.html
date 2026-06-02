@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUKIN AI STUDIO — AI-студия Дмитрия Лукина</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --black: #0a0a0a;
+            --white: #ffffff;
+            --gray-2: #b0b0b0;
+            --gray-3: #444444;
+            --accent: #d8fb03;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--black);
+            color: var(--white);
+            font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ─── NAV ─── */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 48px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            background: rgba(10,10,10,0.8);
+            backdrop-filter: blur(16px);
+        }
+
+        .nav-logo {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--white);
+            text-decoration: none;
+        }
+
+        .nav-logo em { color: var(--accent); font-style: normal; }
+
+        .nav-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--white);
+            text-decoration: none;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 10px 22px;
+            transition: background .2s, color .2s, border-color .2s;
+        }
+        .nav-cta:hover { background: var(--accent); color: var(--black); border-color: var(--accent); }
+
+        /* ─── HERO ─── */
+        .hero {
+            position: relative;
+            height: 100vh;
+            background: var(--black);
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        /* Three.js canvas — NO z-index so mix-blend-mode on text sees through */
+        #hero-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: block;
+        }
+
+        /* Content — NO z-index (DOM order keeps it on top) */
+        .hero-content {
+            position: relative;
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 48px 80px;
+            pointer-events: none;
+        }
+
+        .hero-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gray-2);
+            margin-bottom: 28px;
+            pointer-events: none;
+        }
+        .hero-eyebrow::before {
+            content: '';
+            display: block;
+            width: 28px; height: 1px;
+            background: var(--accent);
+            flex-shrink: 0;
+        }
+
+        /* THE KEY EFFECT: text inverts where bright 3D object is behind it */
+        .hero-title {
+            font-size: clamp(64px, 10.5vw, 140px);
+            font-weight: 700;
+            line-height: 0.9;
+            letter-spacing: -4px;
+            color: var(--white);
+            mix-blend-mode: difference;
+            margin-bottom: 48px;
+            user-select: none;
+        }
+
+        .hero-bottom {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 32px;
+            pointer-events: all;
+        }
+
+        .hero-sub {
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--gray-2);
+            max-width: 320px;
+            line-height: 1.7;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--accent);
+            color: var(--black);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 15px 30px;
+            border: 2px solid var(--accent);
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .2s, border-color .2s;
+        }
+        .btn-primary:hover { background: var(--white); border-color: var(--white); }
+
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--white);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 15px 22px;
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+            text-decoration: none;
+            transition: border-color .2s, color .2s;
+        }
+        .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* Scroll hint */
+        .hero-scroll {
+            position: absolute;
+            bottom: 32px;
+            right: 48px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gray-3);
+        }
+        .hero-scroll-line {
+            width: 32px; height: 1px;
+            background: var(--gray-3);
+        }
+
+        /* ─── TICKER ─── */
+        .ticker {
+            overflow: hidden;
+            border-top: 1px solid rgba(255,255,255,0.07);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            padding: 14px 0;
+        }
+        .ticker-track {
+            display: flex;
+            width: max-content;
+            animation: ticker 32s linear infinite;
+        }
+        .ticker-item {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 0 32px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gray-3);
+            white-space: nowrap;
+        }
+        .ticker-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+        @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        /* ─── SHARED ─── */
+        .section-wrap { max-width: 1100px; margin: 0 auto; padding: 96px 48px; }
+
+        .section-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gray-2);
+            margin-bottom: 14px;
+        }
+        .section-label::after { content: ''; display: block; width: 48px; height: 1px; background: rgba(255,255,255,0.12); }
+
+        .section-title {
+            font-size: clamp(32px, 4vw, 52px);
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -1px;
+            margin-bottom: 60px;
+        }
+
+        /* ─── SERVICES ─── */
+        .services-outer { border-top: 1px solid rgba(255,255,255,0.07); }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .service-card {
+            grid-column: span 2;
+            background: var(--black);
+            padding: 40px 32px 36px;
+            cursor: pointer;
+            transition: background .25s;
+            position: relative;
+            overflow: hidden;
+        }
+        .service-card:nth-child(4), .service-card:nth-child(5) { grid-column: span 3; }
+
+        .service-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .35s ease;
+        }
+        .service-card:hover { background: #0f0f0f; }
+        .service-card:hover::after { transform: scaleX(1); }
+        .service-card:hover .service-num { color: var(--accent); }
+        .service-card:hover .service-arrow { opacity: 1; transform: translate(3px,-3px); color: var(--accent); }
+
+        .service-num {
+            font-size: 11px; font-weight: 500; letter-spacing: 2px;
+            color: var(--gray-3); margin-bottom: 28px; transition: color .25s;
+        }
+        .service-icon { font-size: 26px; margin-bottom: 18px; display: block; line-height: 1; }
+        .service-title { font-size: 19px; font-weight: 600; margin-bottom: 10px; line-height: 1.25; }
+        .service-desc { font-size: 14px; color: var(--gray-2); line-height: 1.65; }
+        .service-arrow {
+            position: absolute; top: 36px; right: 32px;
+            font-size: 18px; color: var(--gray-3);
+            opacity: 0; transition: opacity .25s, transform .25s, color .25s;
+        }
+
+        /* ─── ABOUT ─── */
+        .about-outer { border-top: 1px solid rgba(255,255,255,0.07); }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 80px;
+            align-items: start;
+        }
+
+        .about-title { font-size: clamp(28px,3.5vw,44px); font-weight:700; line-height:1.1; letter-spacing:-1px; margin-bottom:24px; }
+        .about-body { font-size:16px; color:var(--gray-2); line-height:1.8; margin-bottom:48px; }
+
+        .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+        .fact { padding-left: 14px; border-left: 2px solid var(--accent); }
+        .fact-num { font-size: 34px; font-weight: 700; line-height: 1; }
+        .fact-label { font-size: 12px; color: var(--gray-2); margin-top: 6px; line-height: 1.4; }
+
+        .about-photo-wrap { position: relative; }
+        .about-photo-wrap img { width:100%; aspect-ratio:3/4; object-fit:cover; object-position:top center; display:block; }
+        .about-badge {
+            position: absolute; bottom: 0; left: 0;
+            background: var(--accent); color: var(--black);
+            padding: 14px 22px;
+            font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+        }
+
+        /* ─── CTA ─── */
+        .cta-outer { border-top: 1px solid rgba(255,255,255,0.07); }
+        .cta-inner { display:flex; align-items:center; justify-content:space-between; gap:48px; }
+        .cta-headline { font-size:clamp(36px,5vw,76px); font-weight:700; line-height:1.0; letter-spacing:-2px; }
+        .cta-headline em { color: var(--accent); font-style: normal; }
+        .cta-right { flex-shrink:0; display:flex; flex-direction:column; align-items:flex-end; gap:14px; }
+        .cta-note { font-size:11px; color:var(--gray-3); letter-spacing:1px; }
+
+        /* ─── FOOTER ─── */
+        footer {
+            border-top: 1px solid rgba(255,255,255,0.07);
+            padding: 28px 48px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .footer-logo { font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--gray-3); }
+        .footer-copy { font-size:11px; color:var(--gray-3); letter-spacing:1px; }
+
+        /* ─── REVEAL ─── */
+        /* Initial state set by JS, not CSS — so content is visible if JS fails */
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 900px) {
+            nav { padding: 14px 20px; }
+            .nav-logo { font-size: 11px; white-space: nowrap; }
+            .nav-cta { font-size: 10px; padding: 8px 14px; letter-spacing: 1px; white-space: nowrap; }
+            .hero-content { padding: 0 24px 56px; }
+            .hero-title { font-size: 56px; letter-spacing: -2px; }
+            /* Move eyebrow below title on mobile so it doesn't overlap sphere */
+            .hero-eyebrow { order: 2; margin-bottom: 0; margin-top: 16px; }
+            .hero-title   { order: 1; margin-bottom: 0; }
+            .hero-bottom  { order: 3; flex-direction: column; align-items: flex-start; gap: 24px; margin-top: 24px; }
+            .hero-content { display: flex; flex-direction: column; }
+            .hero-scroll { display: none; }
+            .section-wrap { padding: 64px 24px; }
+            .services-grid { grid-template-columns: 1fr; }
+            .service-card, .service-card:nth-child(4), .service-card:nth-child(5) { grid-column: span 1; }
+            .about-grid { grid-template-columns: 1fr; gap: 40px; }
+            .about-photo-wrap { order: -1; }
+            .cta-inner { flex-direction: column; align-items: flex-start; }
+            .cta-right { align-items: flex-start; }
+            footer { padding:24px; flex-direction:column; gap:8px; text-align:center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav>
+    <a href="#" class="nav-logo">LUKIN <em>AI</em> STUDIO</a>
+    <a href="https://t.me/dmitrylukin" class="nav-cta">Написать в Telegram →</a>
+</nav>
+
+<!-- ─── HERO with 3D ─── -->
+<div class="hero">
+
+    <!-- Three.js renders here. NO z-index so text can blend-mode through it -->
+    <canvas id="hero-canvas"></canvas>
+
+    <div class="hero-content">
+        <div class="hero-eyebrow">AI-студия Дмитрия Лукина</div>
+
+        <!-- mix-blend-mode: difference — текст инвертируется где 3D-объект светлый -->
+        <h1 class="hero-title">LUKIN<br>AI<br>STUDIO</h1>
+
+        <div class="hero-bottom">
+            <p class="hero-sub">Делаю бизнес быстрее с AI — сайты, бренды, автоматизация, приложения</p>
+            <div class="hero-actions">
+                <a href="https://t.me/dmitrylukin" class="btn-primary">Обсудить проект →</a>
+                <a href="#services" class="btn-ghost">Услуги</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-scroll">
+        <div class="hero-scroll-line"></div>
+        Скролл
+    </div>
+</div>
+
+<!-- ─── TICKER ─── -->
+<div class="ticker">
+    <div class="ticker-track" id="ticker-track"></div>
+</div>
+
+<!-- ─── SERVICES ─── -->
+<section class="services-outer" id="services">
+    <div class="section-wrap">
+        <div class="section-label">Услуги</div>
+        <h2 class="section-title reveal">Что делаем</h2>
+
+        <div class="services-grid">
+            <div class="service-card reveal">
+                <div class="service-num">01</div>
+                <span class="service-icon">⬡</span>
+                <h3 class="service-title">AI-сайты и лендинги</h3>
+                <p class="service-desc">3D-объекты Spline, анимации GSAP, интерактивные эффекты. Сайты, мимо которых не проходят.</p>
+                <span class="service-arrow">↗</span>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-num">02</div>
+                <span class="service-icon">◎</span>
+                <h3 class="service-title">Маркетинговые исследования</h3>
+                <p class="service-desc">Глубокий анализ рынка, конкурентов и аудитории с AI — за дни, а не недели.</p>
+                <span class="service-arrow">↗</span>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-num">03</div>
+                <span class="service-icon">◈</span>
+                <h3 class="service-title">Брендинг с AI</h3>
+                <p class="service-desc">Айдентика, визуальный язык, контент-стратегия. AI ускоряет — опыт управляет.</p>
+                <span class="service-arrow">↗</span>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-num">04</div>
+                <span class="service-icon">⬙</span>
+                <h3 class="service-title">Автоматизация и боты</h3>
+                <p class="service-desc">Telegram-боты, CRM-интеграции, бизнес-процессы на автопилоте.</p>
+                <span class="service-arrow">↗</span>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-num">05</div>
+                <span class="service-icon">◻</span>
+                <h3 class="service-title">Мобильные приложения</h3>
+                <p class="service-desc">Бизнес-приложения для iOS и Android. Быстро, без лишнего кода.</p>
+                <span class="service-arrow">↗</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── ABOUT ─── -->
+<section class="about-outer" id="about">
+    <div class="section-wrap">
+        <div class="about-grid">
+            <div class="about-text">
+                <div class="section-label">О студии</div>
+                <h2 class="about-title reveal">Предприниматель,<br>который строит<br>с AI</h2>
+                <p class="about-body reveal">
+                    15 лет в бизнесе — маркетинг, продажи, внедрение CRM. Сейчас осваиваю AI с нуля и строю студию нового типа: там, где раньше нужны были команды из 10 человек — теперь справляется 1 человек с правильными инструментами. Публично документирую каждый шаг в блоге «100 дней AI».
+                </p>
+                <div class="facts reveal">
+                    <div class="fact">
+                        <div class="fact-num">15+</div>
+                        <div class="fact-label">лет в предпринимательстве</div>
+                    </div>
+                    <div class="fact">
+                        <div class="fact-num">5</div>
+                        <div class="fact-label">AI-направлений студии</div>
+                    </div>
+                    <div class="fact">
+                        <div class="fact-num">100</div>
+                        <div class="fact-label">дней AI-обучения публично</div>
+                    </div>
+                    <div class="fact">
+                        <div class="fact-num">4</div>
+                        <div class="fact-label">страны присутствия</div>
+                    </div>
+                </div>
+            </div>
+            <div class="about-photo-wrap reveal">
+                <img src="dmitry-lukin.jpg" alt="Дмитрий Лукин">
+                <div class="about-badge">Дмитрий Лукин — основатель</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── CTA ─── -->
+<section class="cta-outer" id="contact">
+    <div class="section-wrap">
+        <div class="cta-inner">
+            <div>
+                <div class="section-label">Начнём?</div>
+                <h2 class="cta-headline reveal">Обсудим<br>ваш проект<br><em>сегодня</em></h2>
+            </div>
+            <div class="cta-right reveal">
+                <a href="https://t.me/dmitrylukin" class="btn-primary" style="font-size:12px; padding:18px 36px;">
+                    Написать в Telegram →
+                </a>
+                <p class="cta-note">Отвечаю в течение нескольких часов</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+    <div class="footer-logo">LUKIN AI STUDIO</div>
+    <div class="footer-copy">© 2025 — Дмитрий Лукин</div>
+</footer>
+
+<!-- GSAP + ScrollTrigger -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* Set initial hidden state via JS (not CSS) so content shows without JS */
+gsap.set('.reveal', { opacity: 0, y: 36 });
+
+/* ── Ticker ── */
+const words = [
+    'AI-сайты','Лендинги','Маркетинг','Брендинг',
+    'Автоматизация','Telegram-боты','Приложения','Three.js','GSAP','Claude AI',
+    'AI-сайты','Лендинги','Маркетинг','Брендинг',
+    'Автоматизация','Telegram-боты','Приложения','Three.js','GSAP','Claude AI'
+];
+document.getElementById('ticker-track').innerHTML =
+    words.map(w => `<span class="ticker-item"><span class="ticker-dot"></span>${w}</span>`).join('');
+
+/* ─────────────────────────────────────────────
+   CANVAS 2D — Neural Sphere
+   Rotating 3D wireframe sphere: no CDN, all browsers.
+   mix-blend-mode: difference on .hero-title reacts to it.
+───────────────────────────────────────────── */
+const canvas = document.getElementById('hero-canvas');
+const ctx = canvas.getContext('2d');
+
+let W, H, CX, CY, scrollProgress = 0;
+
+function resizeCanvas() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    if (W > 768) {
+        CX = W * 0.68;
+        CY = H * 0.48;
+    } else {
+        CX = W * 0.5;    /* centered on mobile */
+        CY = H * 0.30;   /* upper third */
+    }
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+/* Fibonacci sphere — even point distribution */
+const N = 240;
+const pts = Array.from({ length: N }, (_, i) => {
+    const phi   = Math.acos(1 - 2 * (i + 0.5) / N);
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+    return { ox: Math.sin(phi)*Math.cos(theta), oy: Math.sin(phi)*Math.sin(theta), oz: Math.cos(phi) };
+});
+
+/* 3D rotation: Y then X */
+function rot(x, y, z, rx, ry) {
+    const cy = Math.cos(ry), sy = Math.sin(ry);
+    const x1 = x*cy - z*sy, z1 = x*sy + z*cy;
+    const cx = Math.cos(rx), sx = Math.sin(rx);
+    return { x: x1, y: y*cx - z1*sx, z: y*sx + z1*cx };
+}
+
+/* Scroll tracking */
+ScrollTrigger.create({
+    trigger: '.hero', start: 'top top', end: 'bottom top',
+    onUpdate(s) { scrollProgress = s.progress; }
+});
+
+let startTs = null;
+function draw(ts) {
+    if (!startTs) startTs = ts;
+    const t = (ts - startTs) / 1000;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const R  = W > 768 ? Math.min(W, H) * 0.27 : W * 0.30;
+    const rY = t * 0.22 + scrollProgress * Math.PI * 2.5;
+    const rX = 0.28 + Math.sin(t * 0.13) * 0.09;
+
+    /* Project all points once */
+    const p2 = pts.map(p => {
+        const r = rot(p.ox, p.oy, p.oz, rX, rY);
+        const fov = 700, s = fov / (fov + r.z * R);
+        return { sx: r.x * R * s + CX, sy: r.y * R * s + CY, z: r.z };
+    });
+
+    /* Draw edges between nearby points */
+    const THRESH = 0.38;
+    for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+            const dx = pts[i].ox - pts[j].ox;
+            const dy = pts[i].oy - pts[j].oy;
+            const dz = pts[i].oz - pts[j].oz;
+            if (dx*dx + dy*dy + dz*dz > THRESH) continue;
+
+            const depth = (p2[i].z + p2[j].z) * 0.5;
+            const f = (depth + 1) * 0.5;              /* 0=back, 1=front */
+            const a = 0.06 + f * 0.45;
+
+            /* Lime accent on front-facing close edges */
+            ctx.strokeStyle = (f > 0.7 && dx*dx+dy*dy+dz*dz < 0.18)
+                ? `rgba(216,251,3,${a * 0.85})`
+                : `rgba(255,255,255,${a})`;
+            ctx.lineWidth = f > 0.7 ? 0.9 : 0.4;
+            ctx.beginPath();
+            ctx.moveTo(p2[i].sx, p2[i].sy);
+            ctx.lineTo(p2[j].sx, p2[j].sy);
+            ctx.stroke();
+        }
+    }
+
+    /* Draw dots */
+    for (const p of p2) {
+        const f = (p.z + 1) * 0.5;
+        ctx.fillStyle = f > 0.75
+            ? `rgba(216,251,3,${0.4 + f * 0.6})`
+            : `rgba(255,255,255,${0.2 + f * 0.6})`;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, 0.7 + f * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+/* ── Hero entrance ── */
+const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+tl.from('nav',            { opacity: 0, y: -16, duration: 0.6 })
+  .from('.hero-eyebrow',  { opacity: 0, y: 16,  duration: 0.7 }, '-=0.2')
+  .from('.hero-title',    { opacity: 0, y: 48,  duration: 0.9 }, '-=0.4')
+  .from('.hero-bottom',   { opacity: 0, y: 20,  duration: 0.7 }, '-=0.4')
+  .from('.hero-scroll',   { opacity: 0,          duration: 0.6 }, '-=0.2');
+
+/* ── Scroll reveals ── */
+gsap.utils.toArray('.reveal').forEach(el => {
+    gsap.fromTo(el,
+        { opacity: 0, y: 36 },
+        {
+            opacity: 1, y: 0,
+            duration: 0.85,
+            ease: 'power2.out',
+            scrollTrigger: {
+                trigger: el,
+                start: 'top 88%',
+                toggleActions: 'play none none none'
+            }
+        }
+    );
+});
+</script>
+
+</body>
+</html>
