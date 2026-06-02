@@ -115,6 +115,11 @@
             flex-shrink: 0;
         }
 
+        .title-ai {
+            color: var(--accent);
+            mix-blend-mode: normal; /* lime stays lime regardless of sphere */
+        }
+
         /* THE KEY EFFECT: text inverts where bright 3D object is behind it */
         .hero-title {
             font-size: clamp(64px, 10.5vw, 140px);
@@ -396,7 +401,7 @@
         <div class="hero-eyebrow">AI-студия Дмитрия Лукина</div>
 
         <!-- mix-blend-mode: difference — текст инвертируется где 3D-объект светлый -->
-        <h1 class="hero-title">LUKIN<br>AI<br>STUDIO</h1>
+        <h1 class="hero-title">LUKIN<br><span class="title-ai">AI</span><br>STUDIO</h1>
 
         <div class="hero-bottom">
             <p class="hero-sub">Делаю бизнес быстрее с AI — сайты, бренды, автоматизация, приложения</p>
